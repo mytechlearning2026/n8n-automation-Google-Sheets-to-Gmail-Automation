@@ -1,0 +1,198 @@
+{
+  "name": "Google Sheets to Gmail Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        144,
+        0
+      ],
+      "id": "cf00e885-b6a0-4af9-9422-0b19427fa99d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q91sgJsNMuhbt04frjo70apvAQIwPl3HXPqOSYRMfJY",
+          "mode": "list",
+          "cachedResultName": "n8n_Gmail_Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q91sgJsNMuhbt04frjo70apvAQIwPl3HXPqOSYRMfJY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q91sgJsNMuhbt04frjo70apvAQIwPl3HXPqOSYRMfJY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        0
+      ],
+      "id": "428d50fa-15d4-4645-91a4-fcb10773b85d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T4aZIZgbv75kO3Ol",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ee8e95c-2d33-48dc-b3b2-63d653bbacf6",
+              "name": "email_subject",
+              "value": "={{ \"Data Summary from Google Sheet - \" + $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "e8c8c5f3-81c1-42e9-9d71-bc0ee910cb7a",
+              "name": "email_body",
+              "value": "={{ \n\"Hi,\\n\\n\" +\n\"Here is the latest data from the sheet:\\n\\n\" +\n\"Name: \" + $json.Name + \"\\n\" +\n\"Course: \" + $json.Course + \"\\n\" +\n\"Status: \" + $json.Status + \"\\n\\n\" +\n  \"Regards,\\n\" +\n\"Rajkanna\"\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        816,
+        0
+      ],
+      "id": "7b2ea2e1-ab91-4df4-893c-944bd14ae6fc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "testingmailforstudy@gmail.com",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "c666680f-f4aa-4e9f-ac60-d5725fe70ede",
+      "name": "Send a message",
+      "webhookId": "129ccd2f-35cb-4994-9ab6-7260033e7254",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xagjMihEfTGIRzc9",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "aa6e0341-cea3-4c0a-a5c8-6f13d9783568",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        592,
+        0
+      ],
+      "id": "e5c202b1-c684-4b19-9b90-48c7c10130f4",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a050d07c-9afd-4fa8-a957-5a144c483281",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a1daeb22692a7aa1fc31828c1878c3ba119a8cd53eb517148c99fb01fb337473"
+  },
+  "nodeGroups": [],
+  "id": "fubXJ9rf8nsFATbu",
+  "tags": []
+}
